@@ -1,0 +1,64 @@
+
+services:
+  php:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: php_core_app
+    ports:
+      - "8081:80"
+    volumes:
+      - ../SOURCE:/var/www/html
+    depends_on:
+      - mysql
+    environment:
+      XDEBUG_MODE: debug,develop
+      XDEBUG_CONFIG: client_host=host.docker.internal
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_DATABASE: edubridge
+      DB_USERNAME: edubridge
+      DB_PASSWORD: "123456"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - php_network
+
+  mysql:
+    image: mysql:8.4
+    container_name: php_core_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: edubridge
+      MYSQL_USER: edubridge
+      MYSQL_PASSWORD: "123456"
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ../SOURCE/database/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    networks:
+      - php_network
+
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: php_core_phpmyadmin
+    restart: unless-stopped
+    ports:
+      - "8082:80"
+    environment:
+      PMA_HOST: mysql
+      PMA_PORT: 3306
+      UPLOAD_LIMIT: 64M
+    depends_on:
+      - mysql
+    networks:
+      - php_network
+
+volumes:
+  mysql_data:
+
+networks:
+  php_network:
+    driver: bridge
