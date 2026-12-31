@@ -16,6 +16,7 @@ class ClassTeacher extends Controller
     {
 
         $teachers_GVCN = $this->model->get_teacher_GVCN();
+        $unassigned_GVCN = $this->model->get_unassigned_GVCN();
         $teachers_not_GVCN = $this->model->get_teacher_not_GVCN();
 
         $teachers_by_grade = [];
@@ -32,10 +33,66 @@ class ClassTeacher extends Controller
 
         $sub = [
             'teachers_GVCN' => $teachers_by_grade,
+            'unassigned_GVCN' => $unassigned_GVCN,
             'teachers_not_GVCN' => $teachers_by_type,
             'class_rooms' => $class_rooms,
         ];
 
         $this->view('layout/admin', ['content' => 'admin/class_teacher/index', 'sub' => $sub]);
+    }
+
+    public function change_class()
+    {
+        header('Content-Type: application/json; charset=utf-8');
+
+        $teacherId = filter_var($_POST['teacher_id'] ?? null, FILTER_VALIDATE_INT, [
+            'options' => ['min_range' => 1],
+        ]);
+        $fromValue = $_POST['from_classroom_id'] ?? '';
+        $toValue = $_POST['to_classroom_id'] ?? '';
+
+        $fromClassroomId = $fromValue === '' ? null : filter_var(
+            $fromValue,
+            FILTER_VALIDATE_INT,
+            ['options' => ['min_range' => 1]]
+        );
+        $toClassroomId = $toValue === '' ? null : filter_var(
+            $toValue,
+            FILTER_VALIDATE_INT,
+            ['options' => ['min_range' => 1]]
+        );
+
+        if ($teacherId === false || $teacherId === null) {
+            http_response_code(422);
+            echo json_encode(['ok' => false, 'message' => 'Giáo viên không hợp lệ.']);
+            return;
+        }
+
+        if ($fromValue !== '' && $fromClassroomId === false) {
+            http_response_code(422);
+            echo json_encode(['ok' => false, 'message' => 'Lớp nguồn không hợp lệ.']);
+            return;
+        }
+
+        if ($toValue !== '' && $toClassroomId === false) {
+            http_response_code(422);
+            echo json_encode(['ok' => false, 'message' => 'Lớp đích không hợp lệ.']);
+            return;
+        }
+
+        try {
+            $this->model->move_teacher($teacherId, $fromClassroomId, $toClassroomId);
+            echo json_encode(['ok' => true]);
+        } catch (InvalidArgumentException $error) {
+            http_response_code(422);
+            echo json_encode(['ok' => false, 'message' => $error->getMessage()]);
+        } catch (Throwable $error) {
+            error_log($error->getMessage());
+            http_response_code(500);
+            echo json_encode([
+                'ok' => false,
+                'message' => 'Không thể cập nhật phân công giáo viên.',
+            ]);
+        }
     }
 }

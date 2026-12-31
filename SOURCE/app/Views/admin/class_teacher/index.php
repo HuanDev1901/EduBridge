@@ -8,15 +8,65 @@
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <style>
+        .teacher-card {
+            cursor: grab;
+            user-select: none;
+        }
+        .teacher-card.dragging {
+            opacity: .45;
+        }
+        .drop-zone {
+            min-height: 72px;
+            transition: background-color .15s ease, outline .15s ease;
+        }
+        .drop-zone.drag-over {
+            outline: 3px dashed #5b4ff5;
+            outline-offset: -3px;
+            background: #eeecff;
+        }
+        .unassigned-drop-zone {
+            min-height: 96px;
+        }
+        .unassigned-card {
+            min-width: 190px;
+        }
+    </style>
 </head>
 
 <body class="bg-light">
 
-    <div class="container py-4">
+    <div class="container py-4" id="classTeacherApp"
+        data-endpoint="<?php echo rtrim(_LINK, '/'); ?>/admin/ClassTeacher/change_class">
 
         <div class="mb-4">
             <h4 class="fw-bold mb-1">Sơ đồ giáo viên</h4>
-            <p class="text-secondary mb-0">Năm học 2026 - 2027</p>
+            <p class="text-secondary mb-0">Năm học <?php echo $class_rooms[0]['year_name'] ?? '2026 - 2027'; ?></p>
+        </div>
+
+        <div class="card border-warning shadow-sm mb-5">
+            <div class="card-header bg-warning fw-bold">
+                <i class="bi bi-inbox me-2"></i>
+                Ô trống - giáo viên chưa chủ nhiệm lớp
+            </div>
+            <div class="card-body d-flex flex-wrap gap-2 drop-zone unassigned-drop-zone"
+                data-classroom-id="">
+                <?php if (empty($unassigned_GVCN)) { ?>
+                    <span class="text-muted">Không có giáo viên GVCN nào chưa chủ nhiệm lớp.</span>
+                <?php } ?>
+                <?php foreach ($unassigned_GVCN as $teacher) { ?>
+                    <div class="teacher-card unassigned-card d-flex align-items-center gap-2 p-2 rounded-3 border bg-light"
+                        draggable="true"
+                        data-teacher-id="<?php echo $teacher['teacher_id']; ?>"
+                        data-from-classroom-id="">
+                        <i class="bi bi-person-circle fs-4 text-primary"></i>
+                        <div>
+                            <div class="fw-semibold"><?php echo $teacher['name']; ?></div>
+                            <small class="text-muted">Chưa chủ nhiệm lớp</small>
+                        </div>
+                    </div>
+                <?php } ?>
+            </div>
         </div>
 
         <!-- GIÁO VIÊN CHỦ NHIỆM -->
@@ -25,47 +75,53 @@
             Giáo viên chủ nhiệm
         </h5>
 
+        <?php
+        $assigned_by_classroom = [];
+        foreach ($teachers_GVCN as $grade_teachers) {
+            foreach ($grade_teachers as $teacher) {
+                $assigned_by_classroom[$teacher['classroom_id']][] = $teacher;
+            }
+        }
+
+        $classrooms_by_grade = [];
+        foreach ($class_rooms as $classroom) {
+            $classrooms_by_grade[$classroom['grade_id']][] = $classroom;
+        }
+        ?>
         <div class="row g-3 mb-5">
-            <?php foreach ($teachers_GVCN as $grade_teachers) { ?>
-                <?php $grade = $grade_teachers[0]; ?>
+            <?php foreach ($classrooms_by_grade as $grade_id => $grade_classrooms) { ?>
+                <?php $grade_name = $grade_classrooms[0]['grade_name']; ?>
 
                 <div class="col-md-6 col-lg-4">
                     <div class="card h-100 shadow-sm border-0">
                         <div class="card-header bg-success text-white fw-bold">
-                            <?php echo $grade['grade_name']; ?>
+                            <?php echo $grade_name; ?>
                         </div>
                         <div class="card-body p-2">
-                            <?php foreach ($grade_teachers as $teacher) { ?>
-                                <div class="d-flex align-items-center justify-content-between p-2 mb-2 rounded-3 border bg-light">
-                                    <div class="d-flex align-items-center gap-2">
-                                        <i class="bi bi-person-circle fs-4 text-primary"></i>
-                                        <div>
-                                            <div class="fw-semibold"><?php echo $teacher['name']; ?></div>
-                                            <small class="text-muted">Lớp <?php echo $teacher['class_name']; ?></small>
-                                        </div>
-                                    </div>
+                            <?php foreach ($grade_classrooms as $classroom) { ?>
+                                <div class="border rounded-3 p-2 mb-3 bg-white">
+                                    <div class="fw-semibold mb-2">Lớp <?php echo $classroom['class_name']; ?></div>
+                                    <div class="drop-zone class-drop-zone"
+                                        data-classroom-id="<?php echo $classroom['id']; ?>">
+                                        <?php if (empty($assigned_by_classroom[$classroom['id']])) { ?>
+                                            <small class="text-muted">Kéo giáo viên vào đây để chủ nhiệm lớp.</small>
+                                        <?php } ?>
+                                        <?php foreach ($assigned_by_classroom[$classroom['id']] ?? [] as $teacher) { ?>
+                                            <div class="teacher-card d-flex align-items-center justify-content-between p-2 mb-2 rounded-3 border bg-light"
+                                                draggable="true"
+                                                data-teacher-id="<?php echo $teacher['teacher_id']; ?>"
+                                                data-from-classroom-id="<?php echo $teacher['classroom_id']; ?>">
+                                                <div class="d-flex align-items-center gap-2">
+                                                    <i class="bi bi-person-circle fs-4 text-primary"></i>
+                                                    <div>
+                                                        <div class="fw-semibold"><?php echo $teacher['name']; ?></div>
+                                                        <small class="text-muted">Lớp <?php echo $teacher['class_name']; ?></small>
+                                                    </div>
+                                                </div>
 
-                                    <div class="dropdown">
-                                        <button class="btn btn-sm btn-light text-primary rounded-circle" data-bs-toggle="dropdown">
-                                            <i class="bi bi-arrow-left-right"></i>
-                                        </button>
-
-                                        <ul class="dropdown-menu dropdown-menu-end shadow border-0">
-                                            <li>
-                                                <h6 class="dropdown-header">Chuyển đến lớp</h6>
-                                            </li>
-                                            <?php foreach ($class_rooms as $classroom) { ?>
-                                                <?php if ($classroom['id'] != $teacher['classroom_id']) { ?>
-                                                    <li>
-                                                        <button class="dropdown-item change-class" type="button"
-                                                            data-teacher-id="<?php echo $teacher['teacher_id']; ?>"
-                                                            data-classroom-id="<?php echo $classroom['id']; ?>">
-                                                            <?php echo $classroom['class_name']; ?>
-                                                        </button>
-                                                    </li>
-                                                <?php } ?>
-                                            <?php } ?>
-                                        </ul>
+                                                <i class="bi bi-grip-vertical fs-5 text-secondary"></i>
+                                            </div>
+                                        <?php } ?>
                                     </div>
                                 </div>
                             <?php } ?>
