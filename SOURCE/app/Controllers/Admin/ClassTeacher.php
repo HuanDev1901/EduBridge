@@ -99,6 +99,8 @@ class ClassTeacher extends Controller
     public function classrooms()
     {
         $classrooms = $this->model->get_classrooms();
+        $class_added = !empty($_SESSION['class_added']);
+        unset($_SESSION['class_added']);
 
         $grades = [];
         foreach ($classrooms as $class) {
@@ -120,14 +122,18 @@ class ClassTeacher extends Controller
             $class_name = $_POST['class_name'] ?? null;
 
             if ($grade_id !== null && $class_name !== null) {
-                $this->model->add_class($grade_id, $class_name);
-                header('Location: ' . $_SERVER['REQUEST_URI']);
-                exit;
+                $new_class_id = $this->model->add_class($grade_id, $class_name);
+                if ($new_class_id > 0) {
+                    $_SESSION['class_added'] = true;
+                    header('Location: ' . $_SERVER['REQUEST_URI']);
+                    exit;
+                }
             }
         }
 
         $sub = [
             'grades' => $grades,
+            'class_added' => $class_added,
         ];
         $this->view('layout/admin', ['content' => 'admin/class_teacher/classrooms', 'sub' => $sub]);
     }
