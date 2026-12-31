@@ -99,13 +99,15 @@ class ClassTeacher extends Controller
     public function classrooms()
     {
         $classrooms = $this->model->get_classrooms();
+        $classrooms_delete = $this->model->get_classrooms_delete();
+        $grades = $this->model->get_grades();
         $class_added = !empty($_SESSION['class_added']);
         unset($_SESSION['class_added']);
 
-        $grades = [];
+        $class_detail = [];
         foreach ($classrooms as $class) {
-            $grades[$class['grade_id']]['grade_name'] = $class['grade_name'];
-            $grades[$class['grade_id']]['classes'][] = $class;
+            $class_detail[$class['grade_id']]['grade_name'] = $class['grade_name'];
+            $class_detail[$class['grade_id']]['classes'][] = $class;
         }
 
         if (!empty($_POST['delete_class'])) {
@@ -131,9 +133,15 @@ class ClassTeacher extends Controller
             }
         }
 
+        if (isset($_POST['force_delete_class']) && strtoupper(trim($_POST['confirm_code'] ?? '')) === 'OK') {
+            echo "<script>alert('Xóa lớp vĩnh viễn thành công!');</script>";
+        }
+
         $sub = [
-            'grades' => $grades,
+            'class_detail' => $class_detail,
             'class_added' => $class_added,
+            'grades' => $grades,
+            'classrooms_delete' => $classrooms_delete,
         ];
         $this->view('layout/admin', ['content' => 'admin/class_teacher/classrooms', 'sub' => $sub]);
     }

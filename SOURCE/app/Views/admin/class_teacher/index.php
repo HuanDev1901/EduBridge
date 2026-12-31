@@ -31,17 +31,21 @@
             background: #eeecff;
         }
 
-        .unassigned-drop-zone {
-            min-height: 126px;
-            padding: 16px;
+        .unassigned-card {
+            width: fit-content;
+            min-width: 0;
+            max-width: 180px;
+            padding: 3px 6px !important;
         }
 
-        .unassigned-card {
-            min-width: 190px;
+        .unassigned-drop-zone {
+            min-height: 80px;
+            padding: 8px !important;
+            align-content: flex-start;
         }
 
         .class-drop-zone {
-            min-height: 112px;
+            min-height: 42px;
             padding: 12px;
         }
 
@@ -78,13 +82,13 @@
     <div id="classTeacherApp"
         data-endpoint="<?php echo rtrim(_LINK, '/'); ?>/admin/ClassTeacher/change_class">
 
-        <div class="mb-4">
+        <div class="mb-1">
             <h4 class="fw-bold mb-1">Sơ đồ giáo viên</h4>
             <p class="text-secondary mb-0">Năm học <?php echo $class_rooms[0]['year_name'] ?? '2026 - 2027'; ?></p>
         </div>
 
-        <div class="card border-warning shadow-sm mb-5">
-            <div class="card-header bg-warning fw-bold">
+        <div class="card border-warning shadow-sm mb-2">
+            <div class="card-header bg-info fw-bold">
                 <i class="bi bi-inbox me-2"></i>
                 Ô trống - giáo viên chưa chủ nhiệm lớp
             </div>
@@ -94,14 +98,13 @@
                     <span class="text-muted">Không có giáo viên GVCN nào chưa chủ nhiệm lớp.</span>
                 <?php } ?>
                 <?php foreach ($unassigned_GVCN as $teacher) { ?>
-                    <div class="teacher-card unassigned-card d-flex align-items-center gap-2 p-2 rounded-3 border bg-light"
+                    <div class="teacher-card unassigned-card d-flex align-items-center gap-2 p-1 rounded-3 border bg-warning"
                         draggable="true"
                         data-teacher-id="<?php echo $teacher['teacher_id']; ?>"
                         data-from-classroom-id="">
                         <i class="bi bi-person-circle fs-4 text-primary"></i>
                         <div>
                             <div class="fw-semibold"><?php echo $teacher['name']; ?></div>
-                            <small class="text-muted">Chưa chủ nhiệm lớp</small>
                         </div>
                     </div>
                 <?php } ?>
@@ -137,20 +140,20 @@
                         <?php $grade_name = $grade_classrooms[0]['grade_name']; ?>
 
                         <div class="grade-section">
-                            <div class="bg-light fw-bold p-2 border-bottom">
+                            <div class="bg-light fw-bold border-bottom">
                                 <?php echo $grade_name; ?>
                             </div>
                             <div class="p-2">
                                 <?php foreach ($grade_classrooms as $classroom) { ?>
-                                    <div class="border rounded-3 p-2 mb-3 bg-white">
-                                        <div class="fw-semibold mb-2">Lớp <?php echo $classroom['class_name']; ?></div>
+                                    <div class="border rounded-3 p-1 mb-1 bg-light shadow-sm">
+                                        <div class="fw-semibold">Lớp <?php echo $classroom['class_name']; ?></div>
                                         <div class="drop-zone class-drop-zone"
                                             data-classroom-id="<?php echo $classroom['id']; ?>">
                                             <?php if (empty($assigned_by_classroom[$classroom['id']])) { ?>
                                                 <small class="text-muted">Kéo giáo viên vào đây để chủ nhiệm lớp.</small>
                                             <?php } ?>
                                             <?php foreach ($assigned_by_classroom[$classroom['id']] ?? [] as $teacher) { ?>
-                                                <div class="teacher-card d-flex align-items-center justify-content-between p-2 mb-2 rounded-3 border bg-light"
+                                                <div class="teacher-card d-flex align-items-center justify-content-between p-1 rounded-3 border bg-warning"
                                                     draggable="true"
                                                     data-teacher-id="<?php echo $teacher['teacher_id']; ?>"
                                                     data-from-classroom-id="<?php echo $teacher['classroom_id']; ?>">
@@ -158,7 +161,7 @@
                                                         <i class="bi bi-person-circle fs-4 text-primary"></i>
                                                         <div>
                                                             <div class="fw-semibold"><?php echo $teacher['name']; ?></div>
-                                                            <small class="text-muted">Lớp <?php echo $teacher['class_name']; ?></small>
+
                                                         </div>
                                                     </div>
 

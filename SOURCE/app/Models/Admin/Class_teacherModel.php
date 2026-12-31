@@ -68,12 +68,10 @@ class Class_teacherModel extends Model
     public function get_classrooms()
     {
         $sql = "SELECT classroom.id, classroom.class_name, classroom.grade_id,
-        grade.grade_name, school_year.year_name
+        grade.grade_name
         FROM classroom
         INNER JOIN grade ON classroom.grade_id = grade.id
-        INNER JOIN school_year ON classroom.school_year_id = school_year.id
         WHERE classroom.disable = 0
-        AND school_year.disable = 0
         ORDER BY grade.id, classroom.class_name";
         return $this->query($sql);
     }
@@ -127,10 +125,8 @@ class Class_teacherModel extends Model
                 $sourceClass = $this->query(
                     "SELECT classroom.id
                     FROM classroom
-                    INNER JOIN school_year ON classroom.school_year_id = school_year.id
                     WHERE classroom.id = {$fromClassroomId}
-                    AND classroom.disable = 0
-                    AND school_year.disable = 0",
+                    AND classroom.disable = 0",
                     true
                 );
                 if (!$sourceClass) {
@@ -164,10 +160,8 @@ class Class_teacherModel extends Model
             $targetClass = $this->query(
                 "SELECT classroom.id
                 FROM classroom
-                INNER JOIN school_year ON classroom.school_year_id = school_year.id
                 WHERE classroom.id = {$toClassroomId}
-                AND classroom.disable = 0
-                AND school_year.disable = 0",
+                AND classroom.disable = 0",
                 true
             );
             if (!$targetClass) {
@@ -218,6 +212,17 @@ class Class_teacherModel extends Model
         return $this->update($sql);
     }
 
+    public function get_classrooms_delete()
+    {
+        $sql = "SELECT classroom.id, classroom.class_name, classroom.grade_id,
+        grade.grade_name
+        FROM classroom
+        INNER JOIN grade ON classroom.grade_id = grade.id
+        WHERE classroom.disable = 1
+        ORDER BY grade.id, classroom.class_name";
+        return $this->query($sql);
+    }
+
     public function add_class($grade_id, $class_name)
     {
         $grade_id = (int)$grade_id;
@@ -231,8 +236,14 @@ class Class_teacherModel extends Model
             throw new InvalidArgumentException('Tên lớp không được để trống.');
         }
 
-        $sql = "INSERT INTO classroom (grade_id, class_name, school_year_id)
-                VALUES ({$grade_id}, '{$class_name}', 1)";
+        $sql = "INSERT INTO classroom (grade_id, class_name)
+                VALUES ({$grade_id}, '{$class_name}')";
         return $this->insert($sql);
+    }
+
+    public function get_grades()
+    {
+        $sql = "SELECT id, grade_name FROM grade WHERE disable = 0";
+        return $this->query($sql);
     }
 }
