@@ -28,6 +28,7 @@ $routes['danh-sach-qua.html'] = "client/inforuser/getlistmygift";
 //--USER
 $routes['quan-ly.html'] = 'admin/dashboard';
 $routes['quan-ly-tai-khoan.html'] = 'admin/users';
+$routes['quan-ly-lop-giao-vien.html'] = 'admin/class_teacher';
 $routes['them-tai-khoan.html'] = 'admin/users/addNewStaff';
 $routes['cap-nhat-tai-khoan-(.+).html'] = 'admin/users/updateStaff/$1';
 $routes['xoa-tai-khoan.html'] = 'admin/users/deleteStaff';
