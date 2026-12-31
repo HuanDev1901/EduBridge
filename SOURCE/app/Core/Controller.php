@@ -4,8 +4,11 @@ class Controller
 
     public function model($model)
     {
-        require_once "./app/Models/" . $model . ".php";
-        return new $model;
+        $modelPath = str_replace('\\', '/', $model);
+        require_once "./app/Models/" . $modelPath . ".php";
+
+        $className = basename($modelPath);
+        return new $className;
     }
 
 

@@ -5,12 +5,12 @@ class Home extends Controller
 
 
     private $model;
-    
+
 
 
     public function __construct()
     {
-        $this->model = $this->model('HomeModel');
+        $this->model = $this->model('Admin/HomeModel');
     }
     public function index()
     {
@@ -24,10 +24,6 @@ class Home extends Controller
             'calculateMovieRevenue2' => $a2
         ];
 
-        $this->view('layout/home', ['content' => 'home/index','sub' => $sub]);
-
+        $this->view('layout/home', ['content' => 'home/index', 'sub' => $sub]);
     }
-
-
-
 }

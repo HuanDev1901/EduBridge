@@ -13,5 +13,4 @@ class HomeModel extends Model
         $sql = "SELECT * FROM $table";
         return $this->query($sql);
     }
-
 }
