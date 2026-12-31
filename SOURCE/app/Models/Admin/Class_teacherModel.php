@@ -240,4 +240,10 @@ class Class_teacherModel extends Model
             throw new RuntimeException('Lỗi cập nhật database: ' . mysqli_error($this->connection));
         }
     }
+
+    public function delete_class($class_id)
+    {
+        $sql = "update classroom set disable = 1 where id = " . (int)$class_id;
+        return $this->update($sql);
+    }
 }

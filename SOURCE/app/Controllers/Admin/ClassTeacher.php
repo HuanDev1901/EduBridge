@@ -95,4 +95,29 @@ class ClassTeacher extends Controller
             ]);
         }
     }
+
+    public function classrooms()
+    {
+        $classrooms = $this->model->get_classrooms();
+
+        $grades = [];
+        foreach ($classrooms as $class) {
+            $grades[$class['grade_id']]['grade_name'] = $class['grade_name'];
+            $grades[$class['grade_id']]['classes'][] = $class;
+        }
+
+        if (!empty($_POST['delete_class'])) {
+            $class_id = $_POST['class_id'] ?? null;
+            if ($class_id !== null) {
+                $this->model->delete_class($class_id);
+                header('Location: ' . $_SERVER['REQUEST_URI']);
+                exit;
+            }
+        }
+
+        $sub = [
+            'grades' => $grades,
+        ];
+        $this->view('layout/admin', ['content' => 'admin/class_teacher/classrooms', 'sub' => $sub]);
+    }
 }

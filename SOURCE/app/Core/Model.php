@@ -14,7 +14,7 @@ class Model extends Database
         }
     }
 
-      public function query($sql)
+    public function query($sql)
     {
         $this->connectIfNeeded();
 
@@ -31,5 +31,38 @@ class Model extends Database
         }
         mysqli_free_result($result);
         return $data;
+    }
+
+    public function update($sql)
+    {
+        $this->connectIfNeeded();
+
+        if (!mysqli_query($this->connection, $sql)) {
+            die('Update failed: ' . mysqli_error($this->connection));
+        }
+
+        return mysqli_affected_rows($this->connection);
+    }
+
+    public function delete($sql)
+    {
+        $this->connectIfNeeded();
+
+        if (!mysqli_query($this->connection, $sql)) {
+            die('Delete failed: ' . mysqli_error($this->connection));
+        }
+
+        return mysqli_affected_rows($this->connection);
+    }
+
+    public function insert($sql)
+    {
+        $this->connectIfNeeded();
+
+        if (!mysqli_query($this->connection, $sql)) {
+            die('Insert failed: ' . mysqli_error($this->connection));
+        }
+
+        return mysqli_insert_id($this->connection);
     }
 }
