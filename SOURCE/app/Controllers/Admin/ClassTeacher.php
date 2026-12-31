@@ -115,6 +115,17 @@ class ClassTeacher extends Controller
             }
         }
 
+        if (!empty($_POST['add_class'])) {
+            $grade_id = $_POST['grade_id'] ?? null;
+            $class_name = $_POST['class_name'] ?? null;
+
+            if ($grade_id !== null && $class_name !== null) {
+                $this->model->add_class($grade_id, $class_name);
+                header('Location: ' . $_SERVER['REQUEST_URI']);
+                exit;
+            }
+        }
+
         $sub = [
             'grades' => $grades,
         ];

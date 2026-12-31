@@ -48,7 +48,7 @@ if (!isset($content) || !is_string($content)) {
                         <div class="collapse" id="classMenu">
                             <div class="nav flex-column border-start border-secondary ms-4 ps-2">
                                 <a class="nav-link link-light rounded-3 py-1" href="quan-ly-lop-giao-vien.html">Lớp và giáo viên</a>
-                                <a class="nav-link link-light rounded-3 py-1" href="quan-ly-hoc-vien.html">Lớp</a>
+                                <a class="nav-link link-light rounded-3 py-1" href="admin/ClassTeacher/classrooms">Lớp</a>
                                 <a class="nav-link link-light rounded-3 py-1" href="quan-ly-lich-hoc.html">Lịch học</a>
                             </div>
                         </div>
@@ -96,8 +96,8 @@ if (!isset($content) || !is_string($content)) {
     <script src="app/public/vendor/bootstrap-jquery/bootstrap.bundle.min.js"></script>
     <script>
         // Tô sáng trang đang mở, tự xổ menu cha nếu là trang con
-        $('#menu a[href$=".html"]').filter(function() {
-                return this.pathname === location.pathname;
+        $('#menu a[href]').filter(function() {
+                return this.pathname.replace(/\/$/, '') === location.pathname.replace(/\/$/, '');
             }).addClass('active fw-semibold shadow').removeClass('link-light')
             .closest('.collapse').addClass('show').prev().attr('aria-expanded', 'true');
     </script>

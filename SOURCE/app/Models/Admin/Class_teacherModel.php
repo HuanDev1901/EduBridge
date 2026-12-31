@@ -217,4 +217,22 @@ class Class_teacherModel extends Model
         $sql = "update classroom set disable = 1 where id = " . (int)$class_id;
         return $this->update($sql);
     }
+
+    public function add_class($grade_id, $class_name)
+    {
+        $grade_id = (int)$grade_id;
+        $class_name = trim($class_name);
+
+        if ($grade_id < 1) {
+            throw new InvalidArgumentException('Khối lớp không hợp lệ.');
+        }
+
+        if (empty($class_name)) {
+            throw new InvalidArgumentException('Tên lớp không được để trống.');
+        }
+
+        $sql = "INSERT INTO classroom (grade_id, class_name, school_year_id)
+                VALUES ({$grade_id}, '{$class_name}', 1)";
+        return $this->insert($sql);
+    }
 }

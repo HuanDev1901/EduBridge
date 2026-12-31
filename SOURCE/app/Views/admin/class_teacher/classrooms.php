@@ -58,7 +58,7 @@
             </div>
 
             <div class="col-md-3">
-                <button type="submit" name="add_class" class="btn btn-primary w-100">
+                <button type="submit" name="add_class" value="1" class="btn btn-primary w-100">
                     <i class="bi bi-plus-lg me-1"></i> Tạo lớp học
                 </button>
             </div>
