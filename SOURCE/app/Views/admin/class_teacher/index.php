@@ -13,30 +13,69 @@
             cursor: grab;
             user-select: none;
         }
+
         .teacher-card.dragging {
             opacity: .45;
         }
+
         .drop-zone {
-            min-height: 72px;
+            min-height: 92px;
+            padding: 10px;
+            border-radius: 10px;
             transition: background-color .15s ease, outline .15s ease;
         }
+
         .drop-zone.drag-over {
             outline: 3px dashed #5b4ff5;
             outline-offset: -3px;
             background: #eeecff;
         }
+
         .unassigned-drop-zone {
-            min-height: 96px;
+            min-height: 126px;
+            padding: 16px;
         }
+
         .unassigned-card {
             min-width: 190px;
+        }
+
+        .class-drop-zone {
+            min-height: 112px;
+            padding: 12px;
+        }
+
+        .grade-grid {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .grade-section {
+            min-width: 0;
+            border: 1px solid #dee2e6;
+            border-radius: 10px;
+            overflow: hidden;
+            background: #fff;
+        }
+
+        @media (max-width: 1199.98px) {
+            .grade-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 767.98px) {
+            .grade-grid {
+                grid-template-columns: 1fr;
+            }
         }
     </style>
 </head>
 
 <body class="bg-light">
 
-    <div class="container py-4" id="classTeacherApp"
+    <div id="classTeacherApp"
         data-endpoint="<?php echo rtrim(_LINK, '/'); ?>/admin/ClassTeacher/change_class">
 
         <div class="mb-4">
@@ -88,48 +127,53 @@
             $classrooms_by_grade[$classroom['grade_id']][] = $classroom;
         }
         ?>
-        <div class="row g-3 mb-5">
-            <?php foreach ($classrooms_by_grade as $grade_id => $grade_classrooms) { ?>
-                <?php $grade_name = $grade_classrooms[0]['grade_name']; ?>
+        <div class="card shadow-sm border-0 mb-5">
+            <div class="card-header bg-success text-white fw-bold">
+                5 khối - sơ đồ giáo viên chủ nhiệm
+            </div>
+            <div class="card-body p-3">
+                <div class="grade-grid">
+                    <?php foreach ($classrooms_by_grade as $grade_id => $grade_classrooms) { ?>
+                        <?php $grade_name = $grade_classrooms[0]['grade_name']; ?>
 
-                <div class="col-md-6 col-lg-4">
-                    <div class="card h-100 shadow-sm border-0">
-                        <div class="card-header bg-success text-white fw-bold">
-                            <?php echo $grade_name; ?>
-                        </div>
-                        <div class="card-body p-2">
-                            <?php foreach ($grade_classrooms as $classroom) { ?>
-                                <div class="border rounded-3 p-2 mb-3 bg-white">
-                                    <div class="fw-semibold mb-2">Lớp <?php echo $classroom['class_name']; ?></div>
-                                    <div class="drop-zone class-drop-zone"
-                                        data-classroom-id="<?php echo $classroom['id']; ?>">
-                                        <?php if (empty($assigned_by_classroom[$classroom['id']])) { ?>
-                                            <small class="text-muted">Kéo giáo viên vào đây để chủ nhiệm lớp.</small>
-                                        <?php } ?>
-                                        <?php foreach ($assigned_by_classroom[$classroom['id']] ?? [] as $teacher) { ?>
-                                            <div class="teacher-card d-flex align-items-center justify-content-between p-2 mb-2 rounded-3 border bg-light"
-                                                draggable="true"
-                                                data-teacher-id="<?php echo $teacher['teacher_id']; ?>"
-                                                data-from-classroom-id="<?php echo $teacher['classroom_id']; ?>">
-                                                <div class="d-flex align-items-center gap-2">
-                                                    <i class="bi bi-person-circle fs-4 text-primary"></i>
-                                                    <div>
-                                                        <div class="fw-semibold"><?php echo $teacher['name']; ?></div>
-                                                        <small class="text-muted">Lớp <?php echo $teacher['class_name']; ?></small>
+                        <div class="grade-section">
+                            <div class="bg-light fw-bold p-2 border-bottom">
+                                <?php echo $grade_name; ?>
+                            </div>
+                            <div class="p-2">
+                                <?php foreach ($grade_classrooms as $classroom) { ?>
+                                    <div class="border rounded-3 p-2 mb-3 bg-white">
+                                        <div class="fw-semibold mb-2">Lớp <?php echo $classroom['class_name']; ?></div>
+                                        <div class="drop-zone class-drop-zone"
+                                            data-classroom-id="<?php echo $classroom['id']; ?>">
+                                            <?php if (empty($assigned_by_classroom[$classroom['id']])) { ?>
+                                                <small class="text-muted">Kéo giáo viên vào đây để chủ nhiệm lớp.</small>
+                                            <?php } ?>
+                                            <?php foreach ($assigned_by_classroom[$classroom['id']] ?? [] as $teacher) { ?>
+                                                <div class="teacher-card d-flex align-items-center justify-content-between p-2 mb-2 rounded-3 border bg-light"
+                                                    draggable="true"
+                                                    data-teacher-id="<?php echo $teacher['teacher_id']; ?>"
+                                                    data-from-classroom-id="<?php echo $teacher['classroom_id']; ?>">
+                                                    <div class="d-flex align-items-center gap-2">
+                                                        <i class="bi bi-person-circle fs-4 text-primary"></i>
+                                                        <div>
+                                                            <div class="fw-semibold"><?php echo $teacher['name']; ?></div>
+                                                            <small class="text-muted">Lớp <?php echo $teacher['class_name']; ?></small>
+                                                        </div>
                                                     </div>
+
+                                                    <i class="bi bi-grip-vertical fs-5 text-secondary"></i>
                                                 </div>
-
-                                                <i class="bi bi-grip-vertical fs-5 text-secondary"></i>
-                                            </div>
-                                        <?php } ?>
+                                            <?php } ?>
+                                        </div>
                                     </div>
-                                </div>
-                            <?php } ?>
+                                <?php } ?>
+                            </div>
                         </div>
-                    </div>
-                </div>
 
-            <?php } ?>
+                    <?php } ?>
+                </div>
+            </div>
         </div>
 
         <h5 class="fw-bold mb-3">

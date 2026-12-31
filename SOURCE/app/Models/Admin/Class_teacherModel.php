@@ -96,49 +96,53 @@ class Class_teacherModel extends Model
             throw new InvalidArgumentException('Lớp đích không hợp lệ.');
         }
 
-        $this->connectIfNeeded();
-        if (!mysqli_begin_transaction($this->connection)) {
-            throw new RuntimeException('Không thể bắt đầu giao dịch cập nhật.');
-        }
-
-        try {
-            $teacher = $this->fetchOne(
+        return $this->transaction(function () use (
+            $teacherId,
+            $fromClassroomId,
+            $toClassroomId
+        ) {
+            $teacher = $this->query(
                 "SELECT teacher.id
                 FROM teacher
                 INNER JOIN teacher_type ON teacher.teacher_type_id = teacher_type.id
                 WHERE teacher.id = {$teacherId}
                 AND teacher.disable = 0
-                AND teacher_type.teacher_type_column_name = '" . self::GVCN . "'"
+                AND teacher_type.teacher_type_column_name = '" . self::GVCN . "'",
+                true
             );
             if (!$teacher) {
                 throw new InvalidArgumentException('Giáo viên này không phải giáo viên chủ nhiệm đang hoạt động.');
             }
 
             if ($fromClassroomId === null) {
-                $assignment = $this->fetchOne(
-                    "SELECT id FROM homeroom_assignment WHERE teacher_id = {$teacherId} LIMIT 1"
+                $assignment = $this->query(
+                    "SELECT id FROM homeroom_assignment
+                    WHERE teacher_id = {$teacherId} LIMIT 1",
+                    true
                 );
                 if ($assignment) {
                     throw new InvalidArgumentException('Giáo viên ở ô trống nhưng vẫn đang chủ nhiệm một lớp.');
                 }
             } else {
-                $sourceClass = $this->fetchOne(
+                $sourceClass = $this->query(
                     "SELECT classroom.id
                     FROM classroom
                     INNER JOIN school_year ON classroom.school_year_id = school_year.id
                     WHERE classroom.id = {$fromClassroomId}
                     AND classroom.disable = 0
-                    AND school_year.disable = 0"
+                    AND school_year.disable = 0",
+                    true
                 );
                 if (!$sourceClass) {
                     throw new InvalidArgumentException('Lớp nguồn không còn hoạt động.');
                 }
 
-                $sourceAssignment = $this->fetchOne(
+                $sourceAssignment = $this->query(
                     "SELECT id FROM homeroom_assignment
                     WHERE teacher_id = {$teacherId}
                     AND classroom_id = {$fromClassroomId}
-                    LIMIT 1"
+                    LIMIT 1",
+                    true
                 );
                 if (!$sourceAssignment) {
                     throw new InvalidArgumentException('Giáo viên không còn thuộc lớp nguồn.');
@@ -147,98 +151,65 @@ class Class_teacherModel extends Model
 
             if ($toClassroomId === null) {
                 if ($fromClassroomId !== null) {
-                    $this->execute("DELETE FROM homeroom_assignment WHERE teacher_id = {$teacherId}");
+                    $sql = "DELETE FROM homeroom_assignment WHERE teacher_id = {$teacherId}";
+                    $this->delete($sql, true);
                 }
-                mysqli_commit($this->connection);
                 return;
             }
 
             if ($fromClassroomId === $toClassroomId) {
-                mysqli_commit($this->connection);
                 return;
             }
 
-            $targetClass = $this->fetchOne(
+            $targetClass = $this->query(
                 "SELECT classroom.id
                 FROM classroom
                 INNER JOIN school_year ON classroom.school_year_id = school_year.id
                 WHERE classroom.id = {$toClassroomId}
                 AND classroom.disable = 0
-                AND school_year.disable = 0"
+                AND school_year.disable = 0",
+                true
             );
             if (!$targetClass) {
                 throw new InvalidArgumentException('Lớp đích không còn hoạt động.');
             }
 
-            $targetAssignment = $this->fetchOne(
+            $targetAssignment = $this->query(
                 "SELECT teacher_id FROM homeroom_assignment
                 WHERE classroom_id = {$toClassroomId}
-                LIMIT 1"
+                LIMIT 1",
+                true
             );
 
             if ($fromClassroomId === null) {
                 if ($targetAssignment) {
-                    $this->execute(
-                        "DELETE FROM homeroom_assignment
-                        WHERE teacher_id = {$targetAssignment['teacher_id']}"
-                    );
+                    $sql = "DELETE FROM homeroom_assignment
+                    WHERE teacher_id = {$targetAssignment[0]['teacher_id']}";
+                    $this->delete($sql, true);
                 }
-                $this->execute(
-                    "INSERT INTO homeroom_assignment (teacher_id, classroom_id)
-                    VALUES ({$teacherId}, {$toClassroomId})"
-                );
-                mysqli_commit($this->connection);
+                $sql = "INSERT INTO homeroom_assignment (teacher_id, classroom_id)
+                VALUES ({$teacherId}, {$toClassroomId})";
+                $this->insert($sql, true);
                 return;
             }
 
-            $this->execute("DELETE FROM homeroom_assignment WHERE teacher_id = {$teacherId}");
+            $sql = "DELETE FROM homeroom_assignment WHERE teacher_id = {$teacherId}";
+            $this->delete($sql, true);
 
             if ($targetAssignment) {
-                $targetTeacherId = (int)$targetAssignment['teacher_id'];
-                $this->execute(
-                    "DELETE FROM homeroom_assignment
-                    WHERE teacher_id = {$targetTeacherId}"
-                );
-                $this->execute(
-                    "INSERT INTO homeroom_assignment (teacher_id, classroom_id)
-                    VALUES ({$targetTeacherId}, {$fromClassroomId})"
-                );
+                $targetTeacherId = (int)$targetAssignment[0]['teacher_id'];
+                $sql = "DELETE FROM homeroom_assignment
+                WHERE teacher_id = {$targetTeacherId}";
+                $this->delete($sql, true);
+                $sql = "INSERT INTO homeroom_assignment (teacher_id, classroom_id)
+                VALUES ({$targetTeacherId}, {$fromClassroomId})";
+                $this->insert($sql, true);
             }
 
-            $this->execute(
-                "INSERT INTO homeroom_assignment (teacher_id, classroom_id)
-                VALUES ({$teacherId}, {$toClassroomId})"
-            );
-            mysqli_commit($this->connection);
-        } catch (Throwable $error) {
-            mysqli_rollback($this->connection);
-            throw $error;
-        }
-    }
-
-    private function connectIfNeeded()
-    {
-        if (!$this->connection) {
-            $this->connect();
-        }
-    }
-
-    private function fetchOne($sql)
-    {
-        $result = mysqli_query($this->connection, $sql);
-        if (!$result) {
-            throw new RuntimeException('Lỗi truy vấn database: ' . mysqli_error($this->connection));
-        }
-        $row = mysqli_fetch_assoc($result);
-        mysqli_free_result($result);
-        return $row;
-    }
-
-    private function execute($sql)
-    {
-        if (!mysqli_query($this->connection, $sql)) {
-            throw new RuntimeException('Lỗi cập nhật database: ' . mysqli_error($this->connection));
-        }
+            $sql = "INSERT INTO homeroom_assignment (teacher_id, classroom_id)
+            VALUES ({$teacherId}, {$toClassroomId})";
+            $this->insert($sql, true);
+        });
     }
 
     public function delete_class($class_id)

@@ -14,7 +14,7 @@ class Model extends Database
         }
     }
 
-    public function query($sql)
+    public function query($sql, $throwOnError = false)
     {
         $this->connectIfNeeded();
 
@@ -22,7 +22,11 @@ class Model extends Database
         $result = mysqli_query($this->connection, $sql);
 
         if (!$result) {
-            die('Query failed: ' . mysqli_error($this->connection));
+            $error = 'Query failed: ' . mysqli_error($this->connection);
+            if ($throwOnError) {
+                throw new RuntimeException($error);
+            }
+            die($error);
         }
 
         $data = [];
@@ -33,36 +37,66 @@ class Model extends Database
         return $data;
     }
 
-    public function update($sql)
+    public function update($sql, $throwOnError = false)
     {
         $this->connectIfNeeded();
 
         if (!mysqli_query($this->connection, $sql)) {
-            die('Update failed: ' . mysqli_error($this->connection));
+            $error = 'Update failed: ' . mysqli_error($this->connection);
+            if ($throwOnError) {
+                throw new RuntimeException($error);
+            }
+            die($error);
         }
 
         return mysqli_affected_rows($this->connection);
     }
 
-    public function delete($sql)
+    public function delete($sql, $throwOnError = false)
     {
         $this->connectIfNeeded();
 
         if (!mysqli_query($this->connection, $sql)) {
-            die('Delete failed: ' . mysqli_error($this->connection));
+            $error = 'Delete failed: ' . mysqli_error($this->connection);
+            if ($throwOnError) {
+                throw new RuntimeException($error);
+            }
+            die($error);
         }
 
         return mysqli_affected_rows($this->connection);
     }
 
-    public function insert($sql)
+    public function insert($sql, $throwOnError = false)
     {
         $this->connectIfNeeded();
 
         if (!mysqli_query($this->connection, $sql)) {
-            die('Insert failed: ' . mysqli_error($this->connection));
+            $error = 'Insert failed: ' . mysqli_error($this->connection);
+            if ($throwOnError) {
+                throw new RuntimeException($error);
+            }
+            die($error);
         }
 
         return mysqli_insert_id($this->connection);
+    }
+
+    public function transaction(callable $callback)
+    {
+        $this->connectIfNeeded();
+
+        if (!mysqli_begin_transaction($this->connection)) {
+            throw new RuntimeException('Không thể bắt đầu giao dịch database.');
+        }
+
+        try {
+            $result = $callback();
+            mysqli_commit($this->connection);
+            return $result;
+        } catch (Throwable $error) {
+            mysqli_rollback($this->connection);
+            throw $error;
+        }
     }
 }
