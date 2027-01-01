@@ -14,6 +14,7 @@ if (!isset($content) || !is_string($content)) {
     <link rel="stylesheet" href="app/public/vendor/bootstrap-jquery/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <script src="app/public/vendor/bootstrap-jquery/jquery.min.js"></script>
+    <script src="app/public/js/confetti.js"></script>
     <style>
         /* Tăng độ đậm bóng đổ của class shadow và shadow-lg */
         :root {

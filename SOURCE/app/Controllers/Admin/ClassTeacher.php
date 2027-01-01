@@ -101,8 +101,7 @@ class ClassTeacher extends Controller
         $classrooms = $this->model->get_classrooms();
         $classrooms_delete = $this->model->get_classrooms_delete();
         $grades = $this->model->get_grades();
-        $class_added = !empty($_SESSION['class_added']);
-        unset($_SESSION['class_added']);
+
 
         $class_detail = [];
         foreach ($classrooms as $class) {
@@ -126,9 +125,7 @@ class ClassTeacher extends Controller
             if ($grade_id !== null && $class_name !== null) {
                 $new_class_id = $this->model->add_class($grade_id, $class_name);
                 if ($new_class_id > 0) {
-                    $_SESSION['class_added'] = true;
-                    header('Location: ' . $_SERVER['REQUEST_URI']);
-                    exit;
+                    echo "<script>addEventListener('load',()=>{fireConfetti();setTimeout(()=>location.replace(location.href),1000)});</script>";
                 }
             }
         }
@@ -153,7 +150,6 @@ class ClassTeacher extends Controller
 
         $sub = [
             'class_detail' => $class_detail,
-            'class_added' => $class_added,
             'grades' => $grades,
             'classrooms_delete' => $classrooms_delete,
         ];
@@ -162,11 +158,6 @@ class ClassTeacher extends Controller
 
     public function teachers()
     {
-        if (!empty($_GET['teacher_type'])) {
-            $teachers = $this->model->get_teachers($_GET['teacher_type']);
-        } else {
-            $teachers = $this->model->get_teachers();
-        }
         $teacher_types = $this->model->get_teacher_types();
 
         if (!empty($_POST['delete_teacher'])) {
@@ -179,9 +170,9 @@ class ClassTeacher extends Controller
         }
 
         if (!empty($_POST['add_teachers'])) {
-            $teachers = $_POST['teachers'] ?? [];
+            $submitted_teachers = $_POST['teachers'] ?? [];
 
-            foreach ($teachers as $teacher) {
+            foreach ($submitted_teachers as $teacher) {
                 $name = trim($teacher['name'] ?? '');
                 $email = trim($teacher['email'] ?? '');
                 $teacher_type_id = (int)($teacher['teacher_type_id'] ?? 0);
@@ -190,11 +181,16 @@ class ClassTeacher extends Controller
                     continue;
                 }
 
-                $this->model->add_teacher($name, $teacher_type_id, $email);
+                if ($this->model->add_teacher($name, $teacher_type_id, $email)) {
+                    echo "<script>addEventListener('load',()=>{fireConfetti();setTimeout(()=>location.replace(location.href),1000)});</script>";
+                }
             }
+        }
 
-            header('Location: ' . $_SERVER['REQUEST_URI']);
-            exit;
+        if (!empty($_GET['teacher_type'])) {
+            $teachers = $this->model->get_teachers($_GET['teacher_type']);
+        } else {
+            $teachers = $this->model->get_teachers();
         }
 
         $sub = [
