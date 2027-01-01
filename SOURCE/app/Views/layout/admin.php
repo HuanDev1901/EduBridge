@@ -14,7 +14,7 @@ if (!isset($content) || !is_string($content)) {
     <link rel="stylesheet" href="app/public/vendor/bootstrap-jquery/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <script src="app/public/vendor/bootstrap-jquery/jquery.min.js"></script>
-    <script src="app/public/js/confetti.js"></script>
+
     <style>
         /* Tăng độ đậm bóng đổ của class shadow và shadow-lg */
         :root {
@@ -95,6 +95,7 @@ if (!isset($content) || !is_string($content)) {
     </div>
 
     <script src="app/public/vendor/bootstrap-jquery/bootstrap.bundle.min.js"></script>
+    <script src="app/public/js/confetti.js"></script>
     <script>
         // Tô sáng trang đang mở, tự xổ menu cha nếu là trang con
         $('#menu a[href]').filter(function() {
@@ -105,3 +106,10 @@ if (!isset($content) || !is_string($content)) {
 </body>
 
 </html>
+<!-- bắn pháo hoa -->
+<?php if (!empty($_SESSION['fireworks'])) {
+    unset($_SESSION['fireworks']) ?>
+    <script>
+        Fireworks();
+    </script>
+<?php } ?>

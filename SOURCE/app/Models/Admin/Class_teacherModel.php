@@ -265,6 +265,7 @@ class Class_teacherModel extends Model
                 teacher.id AS teacher_id,
                 teacher.name,
                 teacher.email,
+                teacher.teacher_type_id,
                 teacher_type.teacher_type_column_name,
                 teacher_type.teacher_type_name
             FROM teacher
@@ -307,5 +308,31 @@ class Class_teacherModel extends Model
             VALUES ('{$name}', '{$email}', {$teacher_type_id})";
 
         return $this->insert($sql);
+    }
+
+    function update_teacher($teacher_id, $name, $teacher_type_id, $email = '')
+    {
+        $name = trim($name);
+        $email = trim($email);
+        $teacher_type_id = (int)$teacher_type_id;
+        $teacher_id = (int)$teacher_id;
+
+        if ($name === '') {
+            throw new InvalidArgumentException('Tên giáo viên không được để trống.');
+        }
+
+        if ($teacher_type_id < 1) {
+            throw new InvalidArgumentException('Loại giáo viên không hợp lệ.');
+        }
+
+        if ($teacher_id < 1) {
+            throw new InvalidArgumentException('Giáo viên không hợp lệ.');
+        }
+
+        $sql = "UPDATE teacher
+                SET name = '{$name}', email = '{$email}', teacher_type_id = {$teacher_type_id}
+                WHERE id = {$teacher_id}";
+
+        return $this->update($sql);
     }
 }

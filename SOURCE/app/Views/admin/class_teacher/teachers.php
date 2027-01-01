@@ -51,14 +51,80 @@
                             <?= htmlspecialchars($teacher['teacher_type_name']) ?>
                         </small>
                     </div>
-
-                    <form method="POST" action="">
-                        <input type="hidden" name="teacher_id" value="<?= $teacher['teacher_id'] ?>">
-                        <button type="submit" name="delete_teacher" value="1" class="btn btn-sm btn-outline-danger rounded-3"
-                            onclick="return confirm('Bạn có chắc chắn muốn ngừng công tác giáo viên này không?')">
-                            <i class="bi bi-person-x"></i>
+                    <div class="d-flex gap-2">
+                        <!-- Edit -->
+                        <button type="button" class="btn btn-sm btn-outline-primary rounded-3 shadow-sm"
+                            data-bs-toggle="modal"
+                            data-bs-target="#editTeacher<?= $teacher['teacher_id'] ?>">
+                            <i class="bi bi-pencil-square"></i>
                         </button>
-                    </form>
+
+                        <!-- Delete -->
+                        <form method="POST" action=""
+                            onsubmit="return confirm('Bạn có chắc chắn muốn ngừng công tác giáo viên này không?')">
+                            <input type="hidden" name="teacher_id" value="<?= $teacher['teacher_id'] ?>">
+                            <button type="submit" name="delete_teacher" value="1"
+                                class="btn btn-sm btn-outline-danger rounded-3 shadow-sm">
+                                <i class="bi bi-person-x"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+
+            <!-- edit giáo viên -->
+            <div class="modal fade" id="editTeacher<?= $teacher['teacher_id'] ?>" tabindex="-1">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content border-0 rounded-4 shadow">
+
+                        <form method="POST">
+                            <div class="modal-header border-0">
+                                <h5 class="modal-title fw-bold">Chỉnh sửa giáo viên</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+
+                            <div class="modal-body">
+                                <input type="hidden" name="teacher_id" value="<?= $teacher['teacher_id'] ?>">
+
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Họ và tên</label>
+                                    <input type="text" name="name" class="form-control rounded-3"
+                                        value="<?= htmlspecialchars($teacher['name']) ?>" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Loại giáo viên</label>
+                                    <select name="teacher_type_id" class="form-select rounded-3" required>
+                                        <?php
+
+                                        foreach ($teacher_types as $type): ?>
+                                            <option value="<?= $type['id'] ?>"
+                                                <?= $type['id'] == $teacher['teacher_type_id'] ? 'selected' : '' ?>>
+                                                <?= htmlspecialchars($type['teacher_type_name']) ?>
+                                            </option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Email</label>
+                                    <input type="email" name="email" class="form-control rounded-3"
+                                        value="<?= htmlspecialchars($teacher['email'] ?? '') ?>">
+                                </div>
+                            </div>
+
+                            <div class="modal-footer border-0">
+                                <button type="button" class="btn btn-light rounded-3" data-bs-dismiss="modal">
+                                    Hủy
+                                </button>
+                                <button type="submit" name="edit_teacher" value="1"
+                                    class="btn btn-primary rounded-3 px-4">
+                                    <i class="bi bi-check-lg me-1"></i> Lưu thay đổi
+                                </button>
+                            </div>
+                        </form>
+
+                    </div>
                 </div>
             </div>
         <?php endforeach; ?>

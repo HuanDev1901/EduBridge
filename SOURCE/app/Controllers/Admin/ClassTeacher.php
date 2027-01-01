@@ -125,7 +125,9 @@ class ClassTeacher extends Controller
             if ($grade_id !== null && $class_name !== null) {
                 $new_class_id = $this->model->add_class($grade_id, $class_name);
                 if ($new_class_id > 0) {
-                    echo "<script>addEventListener('load',()=>{fireConfetti();setTimeout(()=>location.replace(location.href),1000)});</script>";
+                    $_SESSION['fireworks'] = true;
+                    header('Location: ' . $_SERVER['REQUEST_URI']);
+                    exit;
                 }
             }
         }
@@ -158,6 +160,7 @@ class ClassTeacher extends Controller
 
     public function teachers()
     {
+        $Fireworks = false;
         $teacher_types = $this->model->get_teacher_types();
 
         if (!empty($_POST['delete_teacher'])) {
@@ -182,7 +185,9 @@ class ClassTeacher extends Controller
                 }
 
                 if ($this->model->add_teacher($name, $teacher_type_id, $email)) {
-                    echo "<script>addEventListener('load',()=>{fireConfetti();setTimeout(()=>location.replace(location.href),1000)});</script>";
+                    $_SESSION['fireworks'] = true;
+                    header('Location: ' . $_SERVER['REQUEST_URI']);
+                    exit;
                 }
             }
         }
@@ -191,6 +196,19 @@ class ClassTeacher extends Controller
             $teachers = $this->model->get_teachers($_GET['teacher_type']);
         } else {
             $teachers = $this->model->get_teachers();
+        }
+
+        if (!empty($_POST['edit_teacher'])) {
+            $teacher_id = $_POST['teacher_id'] ?? null;
+            $name = trim($_POST['name'] ?? '');
+            $email = trim($_POST['email'] ?? '');
+            $teacher_type_id = (int)($_POST['teacher_type_id'] ?? 0);
+
+            if ($teacher_id !== null && $name !== '' && $teacher_type_id > 0) {
+                $this->model->update_teacher($teacher_id, $name, $teacher_type_id, $email);
+                header('Location: ' . $_SERVER['REQUEST_URI']);
+                exit;
+            }
         }
 
         $sub = [

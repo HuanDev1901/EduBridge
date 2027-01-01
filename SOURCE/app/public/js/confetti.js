@@ -1,91 +1,211 @@
-(function(window) {
-    'use strict';
+function Fireworks() {
+        (() => {
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
 
-    window.fireConfetti = function(options) {
-        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            Object.assign(canvas.style, {
+                position: 'fixed',
+                inset: '0',
+                width: '100%',
+                height: '100%',
+                pointerEvents: 'none',
+                zIndex: '999999'
+            });
 
-        const settings = Object.assign({
-            bursts: 5,
-            particlesPerBurst: 80,
-            delay: 240,
-        }, options || {});
+            document.body.appendChild(canvas);
 
-        const canvas = document.createElement('canvas');
-        const context = canvas.getContext('2d');
-        if (!context) return;
+            let w, h;
+            const rockets = [];
+            const particles = [];
+            let running = true;
 
-        canvas.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9999';
-        document.body.appendChild(canvas);
+            const colors = [
+                '#ff1744', '#ffcc00', '#00e5ff',
+                '#ff4081', '#ffffff', '#00e676',
+                '#d500f9', '#ff9100'
+            ];
 
-        const colors = ['#ff3b30', '#ffcc00', '#34c759', '#0a84ff', '#bf5af2', '#ff375f'];
-        let particles = [];
-        let animationFrame;
+            const rand = (a, b) => Math.random() * (b - a) + a;
 
-        function resize() {
-            canvas.width = window.innerWidth * window.devicePixelRatio;
-            canvas.height = window.innerHeight * window.devicePixelRatio;
-            context.setTransform(window.devicePixelRatio, 0, 0, window.devicePixelRatio, 0, 0);
-        }
+            function resize() {
+                const dpr = Math.min(devicePixelRatio || 1, 2);
+                w = innerWidth;
+                h = innerHeight;
+                canvas.width = w * dpr;
+                canvas.height = h * dpr;
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
 
-        function burst() {
-            const originX = window.innerWidth * (0.2 + Math.random() * 0.6);
-            const originY = window.innerHeight * (0.18 + Math.random() * 0.45);
+            resize();
+            window.addEventListener('resize', resize);
 
-            for (let i = 0; i < settings.particlesPerBurst; i++) {
-                const angle = Math.random() * Math.PI * 2;
-                const speed = 2 + Math.random() * 6;
+            class Rocket {
+                constructor() {
+                    this.x = rand(w * 0.1, w * 0.9);
+                    this.y = h;
+                    this.targetY = rand(h * 0.15, h * 0.5);
+                    this.speed = rand(10, 14);
+                    this.color = colors[Math.floor(rand(0, colors.length))];
+                    this.trail = [];
+                }
+
+                update() {
+                    this.trail.push({
+                        x: this.x,
+                        y: this.y
+                    });
+                    if (this.trail.length > 10) this.trail.shift();
+
+                    this.y -= this.speed;
+
+                    if (this.y <= this.targetY) {
+                        explode(this.x, this.y, this.color);
+                        return false;
+                    }
+
+                    return true;
+                }
+
+                draw() {
+                    this.trail.forEach((p, i) => {
+                        ctx.globalAlpha = i / this.trail.length;
+                        ctx.fillStyle = this.color;
+                        ctx.beginPath();
+                        ctx.arc(p.x, p.y, 2, 0, Math.PI * 2);
+                        ctx.fill();
+                    });
+
+                    ctx.globalAlpha = 1;
+                    ctx.shadowBlur = 20;
+                    ctx.shadowColor = this.color;
+                    ctx.fillStyle = '#fff';
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, 3, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+                }
+            }
+
+            function explode(x, y, color) {
+                // Tia nổ chính
+                const count = 150;
+
+                for (let i = 0; i < count; i++) {
+                    const angle = Math.PI * 2 * i / count;
+                    const speed = rand(3, 8);
+
+                    particles.push({
+                        x,
+                        y,
+                        vx: Math.cos(angle) * speed,
+                        vy: Math.sin(angle) * speed,
+                        color,
+                        alpha: 1,
+                        decay: rand(0.008, 0.014),
+                        gravity: 0.045,
+                        friction: 0.985,
+                        size: rand(1.5, 3)
+                    });
+                }
+
+                // Tầng ánh sáng vàng bên trong
+                for (let i = 0; i < 45; i++) {
+                    const angle = rand(0, Math.PI * 2);
+                    const speed = rand(1, 4);
+
+                    particles.push({
+                        x,
+                        y,
+                        vx: Math.cos(angle) * speed,
+                        vy: Math.sin(angle) * speed,
+                        color: '#fff4a3',
+                        alpha: 1,
+                        decay: rand(0.01, 0.02),
+                        gravity: 0.035,
+                        friction: 0.98,
+                        size: rand(1, 2.5)
+                    });
+                }
+
+                // Ánh sáng lóe khi nổ
                 particles.push({
-                    x: originX,
-                    y: originY,
-                    vx: Math.cos(angle) * speed,
-                    vy: Math.sin(angle) * speed,
-                    gravity: 0.055 + Math.random() * 0.035,
-                    friction: 0.975,
+                    x,
+                    y,
+                    vx: 0,
+                    vy: 0,
+                    color: '#ffffff',
                     alpha: 1,
-                    decay: 0.012 + Math.random() * 0.012,
-                    color: colors[Math.floor(Math.random() * colors.length)],
-                    size: 2 + Math.random() * 2.5,
+                    decay: 0.15,
+                    gravity: 0,
+                    friction: 1,
+                    size: 14
                 });
             }
-        }
 
-        function animate() {
-            context.clearRect(0, 0, window.innerWidth, window.innerHeight);
-            context.globalCompositeOperation = 'lighter';
+            function drawParticles() {
+                for (let i = particles.length - 1; i >= 0; i--) {
+                    const p = particles[i];
 
-            particles.forEach(function(particle) {
-                particle.vx *= particle.friction;
-                particle.vy *= particle.friction;
-                particle.vy += particle.gravity;
-                particle.x += particle.vx;
-                particle.y += particle.vy;
-                particle.alpha -= particle.decay;
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vx *= p.friction;
+                    p.vy = p.vy * p.friction + p.gravity;
+                    p.alpha -= p.decay;
 
-                context.globalAlpha = Math.max(particle.alpha, 0);
-                context.fillStyle = particle.color;
-                context.beginPath();
-                context.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2);
-                context.fill();
-            });
+                    if (p.alpha <= 0) {
+                        particles.splice(i, 1);
+                        continue;
+                    }
 
-            particles = particles.filter(function(particle) {
-                return particle.alpha > 0;
-            });
+                    ctx.globalAlpha = p.alpha;
+                    ctx.fillStyle = p.color;
+                    ctx.shadowBlur = 15;
+                    ctx.shadowColor = p.color;
 
-            if (particles.length) {
-                animationFrame = window.requestAnimationFrame(animate);
-            } else {
-                canvas.remove();
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                ctx.globalAlpha = 1;
+                ctx.shadowBlur = 0;
             }
-        }
 
-        resize();
-        window.addEventListener('resize', resize);
-        for (let i = 0; i < settings.bursts; i++) {
-            window.setTimeout(function() {
-                burst();
-                if (!animationFrame) animate();
-            }, i * settings.delay);
-        }
-    };
-})(window);
+            function animate() {
+                ctx.clearRect(0, 0, w, h);
+
+                for (let i = rockets.length - 1; i >= 0; i--) {
+                    if (!rockets[i].update()) {
+                        rockets.splice(i, 1);
+                    } else {
+                        rockets[i].draw();
+                    }
+                }
+
+                drawParticles();
+
+                if (running || rockets.length || particles.length) {
+                    requestAnimationFrame(animate);
+                } else {
+                    canvas.remove();
+                }
+            }
+
+            // Bắn 2-3 quả mỗi đợt
+            const launch = setInterval(() => {
+                const amount = Math.floor(rand(2, 4));
+
+                for (let i = 0; i < amount; i++) {
+                    rockets.push(new Rocket());
+                }
+            }, 120);
+
+            // Chỉ bắn trong 1 giây
+            setTimeout(() => {
+                clearInterval(launch);
+                running = false;
+            }, 1000);
+
+            animate();
+        })();
+}
