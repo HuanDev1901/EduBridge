@@ -49,7 +49,7 @@ if (!isset($content) || !is_string($content)) {
                             <div class="nav flex-column border-start border-secondary ms-4 ps-2">
                                 <a class="nav-link link-light rounded-3 py-1" href="quan-ly-lop-giao-vien.html">Lớp và giáo viên</a>
                                 <a class="nav-link link-light rounded-3 py-1" href="admin/ClassTeacher/classrooms">Lớp</a>
-                                <a class="nav-link link-light rounded-3 py-1" href="quan-ly-lich-hoc.html">Lịch học</a>
+                                <a class="nav-link link-light rounded-3 py-1" href="admin/ClassTeacher/teachers">Giáo viên</a>
                             </div>
                         </div>
                         <a class="nav-link link-light rounded-3" href="quan-ly-rap-phim.html"><i class="bi bi-building me-3"></i>Rạp phim</a>

@@ -134,7 +134,21 @@ class ClassTeacher extends Controller
         }
 
         if (isset($_POST['force_delete_class']) && strtoupper(trim($_POST['confirm_code'] ?? '')) === 'OK') {
-            echo "<script>alert('Xóa lớp vĩnh viễn thành công!');</script>";
+            $class_id = $_POST['class_id'] ?? null;
+            if ($class_id !== null) {
+                $this->model->delete_class_hard($class_id);
+                header('Location: ' . $_SERVER['REQUEST_URI']);
+                exit;
+            }
+        }
+
+        if (isset($_POST['restore_class'])) {
+            $class_id = $_POST['class_id'] ?? null;
+            if ($class_id !== null) {
+                $this->model->restore_class($class_id);
+                header('Location: ' . $_SERVER['REQUEST_URI']);
+                exit;
+            }
         }
 
         $sub = [
@@ -144,5 +158,49 @@ class ClassTeacher extends Controller
             'classrooms_delete' => $classrooms_delete,
         ];
         $this->view('layout/admin', ['content' => 'admin/class_teacher/classrooms', 'sub' => $sub]);
+    }
+
+    public function teachers()
+    {
+        if (!empty($_GET['teacher_type'])) {
+            $teachers = $this->model->get_teachers($_GET['teacher_type']);
+        } else {
+            $teachers = $this->model->get_teachers();
+        }
+        $teacher_types = $this->model->get_teacher_types();
+
+        if (!empty($_POST['delete_teacher'])) {
+            $teacher_id = $_POST['teacher_id'] ?? null;
+            if ($teacher_id !== null) {
+                $this->model->delete_teacher($teacher_id);
+                header('Location: ' . $_SERVER['REQUEST_URI']);
+                exit;
+            }
+        }
+
+        if (!empty($_POST['add_teachers'])) {
+            $teachers = $_POST['teachers'] ?? [];
+
+            foreach ($teachers as $teacher) {
+                $name = trim($teacher['name'] ?? '');
+                $email = trim($teacher['email'] ?? '');
+                $teacher_type_id = (int)($teacher['teacher_type_id'] ?? 0);
+
+                if ($name === '' || $teacher_type_id < 1) {
+                    continue;
+                }
+
+                $this->model->add_teacher($name, $teacher_type_id, $email);
+            }
+
+            header('Location: ' . $_SERVER['REQUEST_URI']);
+            exit;
+        }
+
+        $sub = [
+            'teachers' => $teachers,
+            'teacher_types' => $teacher_types,
+        ];
+        $this->view('layout/admin', ['content' => 'admin/class_teacher/teachers', 'sub' => $sub]);
     }
 }

@@ -46,7 +46,7 @@
                         <div class="bg-danger-subtle text-danger rounded-3 p-2">
                             <i class="bi bi-trash3 fs-5"></i>
                         </div>
-                        <span class="fw-bold">Thùng rác</span>
+                        <span class="fw-bold">Lớp được xóa</span>
                     </div>
                     <span class="badge bg-danger rounded-pill"><?= count($classrooms_delete) ?></span>
                 </div>

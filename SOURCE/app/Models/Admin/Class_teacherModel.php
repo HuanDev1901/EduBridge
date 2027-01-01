@@ -212,6 +212,18 @@ class Class_teacherModel extends Model
         return $this->update($sql);
     }
 
+    public function delete_class_hard($class_id)
+    {
+        $sql = "DELETE FROM classroom WHERE id = " . (int)$class_id;
+        return parent::delete($sql);
+    }
+
+    public function restore_class($class_id)
+    {
+        $sql = "update classroom set disable = 0 where id = " . (int)$class_id;
+        return $this->update($sql);
+    }
+
     public function get_classrooms_delete()
     {
         $sql = "SELECT classroom.id, classroom.class_name, classroom.grade_id,
@@ -245,5 +257,55 @@ class Class_teacherModel extends Model
     {
         $sql = "SELECT id, grade_name FROM grade WHERE disable = 0";
         return $this->query($sql);
+    }
+
+    public function get_teachers($teacher_type_id = null)
+    {
+        $sql = "SELECT 
+                teacher.id AS teacher_id,
+                teacher.name,
+                teacher.email,
+                teacher_type.teacher_type_column_name,
+                teacher_type.teacher_type_name
+            FROM teacher
+            INNER JOIN teacher_type 
+                ON teacher.teacher_type_id = teacher_type.id
+            WHERE teacher.disable = 0";
+
+        if ($teacher_type_id !== null && $teacher_type_id !== '') {
+            $sql .= " AND teacher_type.id = " . (int)$teacher_type_id;
+        }
+
+        return $this->query($sql);
+    }
+    public function get_teacher_types()
+    {
+        $sql = "SELECT * FROM teacher_type";
+        return $this->query($sql);
+    }
+
+    public function delete_teacher($teacher_id)
+    {
+        $sql = "UPDATE teacher SET disable = 1 WHERE id = " . (int)$teacher_id;
+        return $this->update($sql);
+    }
+    public function add_teacher($name, $teacher_type_id, $email = '')
+    {
+        $name = trim($name);
+        $email = trim($email);
+        $teacher_type_id = (int)$teacher_type_id;
+
+        if ($name === '') {
+            throw new InvalidArgumentException('Tên giáo viên không được để trống.');
+        }
+
+        if ($teacher_type_id < 1) {
+            throw new InvalidArgumentException('Loại giáo viên không hợp lệ.');
+        }
+
+        $sql = "INSERT INTO teacher (name, email, teacher_type_id)
+            VALUES ('{$name}', '{$email}', {$teacher_type_id})";
+
+        return $this->insert($sql);
     }
 }
